@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subnetting Calculator</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: #FFFFFF;
+            color: #1A1A1A;
+            line-height: 1.5;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 32px 16px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 32px;
+            border-bottom: 1px solid #E0E0E0;
+            padding-bottom: 24px;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1A1A1A;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #666666;
+        }
+
+        .input-section {
+            background: #F5F5F5;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group:last-child {
+            margin-bottom: 0;
+        }
+
+        label {
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666666;
+            margin-bottom: 8px;
+        }
+
+        .input-row {
+            display: flex;
+            gap: 16px;
+            align-items: flex-end;
+        }
+
+        .input-wrapper {
+            flex: 1;
+        }
+
+        input[type="text"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            font-size: 16px;
+            font-family: inherit;
+            border: 1px solid #E0E0E0;
+            background: #FFFFFF;
+            border-radius: 4px;
+            color: #1A1A1A;
+            transition: border-color 0.2s ease;
+        }
+
+        input[type="text"]:focus,
+        select:focus {
+            outline: none;
+            border-color: #1A1A1A;
+        }
+
+        input[type="text"]::placeholder {
+            color: #999999;
+        }
+
+        input[type="text"].error {
+            border-color: #DC3545;
+        }
+
+        .cidr-wrapper {
+            width: 120px;
+        }
+
+        select {
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23666666' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 36px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 24px;
+            font-size: 14px;
+            font-weight: 600;
+            font-family: inherit;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            flex: 1;
+            background: #1A1A1A;
+            color: #FFFFFF;
+            border: 1px solid #1A1A1A;
+        }
+
+        .btn-primary:hover {
+            background: #333333;
+        }
+
+        .btn-primary:disabled {
+            background: #999999;
+            border-color: #999999;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #FFFFFF;
+            color: #1A1A1A;
+            border: 1px solid #E0E0E0;
+        }
+
+        .btn-secondary:hover {
+            background: #F5F5F5;
+        }
+
+        .error-message {
+            color: #DC3545;
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.visible {
+            display: block;
+        }
+
+        .results-card {
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            background: #F5F5F5;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .results-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: #1A1A1A;
+        }
+
+        .copy-btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            font-size: 12px;
+            background: #FFFFFF;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+            color: #666666;
+        }
+
+        .copy-btn:hover {
+            background: #F5F5F5;
+            color: #1A1A1A;
+        }
+
+        .copy-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .copy-btn.copied {
+            background: #28A745;
+            color: #FFFFFF;
+            border-color: #28A745;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: #E0E0E0;
+        }
+
+        .result-item {
+            background: #FFFFFF;
+            padding: 16px 20px;
+        }
+
+        .result-label {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666666;
+            margin-bottom: 4px;
+        }
+
+        .result-value {
+            font-size: 14px;
+            font-weight: 500;
+            color: #1A1A1A;
+            word-break: break-all;
+        }
+
+        .result-item.full-width {
+            grid-column: span 2;
+        }
+
+        .table-section {
+            margin-top: 24px;
+        }
+
+        .table-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #E0E0E0;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #666666;
+            background: #F5F5F5;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        td {
+            padding: 12px 16px;
+            font-size: 13px;
+            color: #1A1A1A;
+            border-bottom: 1px solid #E0E0E0;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) {
+            background: #FAFAFA;
+        }
+
+        tr:hover {
+            background: #F0F0F0;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: #1A1A1A;
+            color: #FFFFFF;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-size: 14px;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+
+        .toast.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 48px;
+            padding-top: 24px;
+            border-top: 1px solid #E0E0E0;
+        }
+
+        footer p {
+            font-size: 12px;
+            color: #666666;
+        }
+
+        @media (max-width: 767px) {
+            .container {
+                padding: 24px 16px;
+            }
+
+            .input-row {
+                flex-direction: column;
+            }
+
+            .cidr-wrapper {
+                width: 100%;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .results-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .result-item.full-width {
+                grid-column: span 1;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Subnetting Calculator</h1>
+            <p class="subtitle">IPv4 CIDR & VLSM Subnet Calculator</p>
+        </header>
+
+        <section class="input-section">
+            <div class="input-group">
+                <label for="ip-address">IPv4 Address</label>
+                <div class="input-row">
+                    <div class="input-wrapper">
+                        <input type="text" id="ip-address" placeholder="192.168.1.0" maxlength="15" autocomplete="off">
+                    </div>
+                    <div class="cidr-wrapper">
+                        <label for="cidr-prefix">CIDR</label>
+                        <select id="cidr-prefix">
+                            <option value="0">/0</option>
+                            <option value="1">/1</option>
+                            <option value="2">/2</option>
+                            <option value="3">/3</option>
+                            <option value="4">/4</option>
+                            <option value="5">/5</option>
+                            <option value="6">/6</option>
+                            <option value="7">/7</option>
+                            <option value="8">/8</option>
+                            <option value="9">/9</option>
+                            <option value="10">/10</option>
+                            <option value="11">/11</option>
+                            <option value="12">/12</option>
+                            <option value="13">/13</option>
+                            <option value="14">/14</option>
+                            <option value="15">/15</option>
+                            <option value="16">/16</option>
+                            <option value="17">/17</option>
+                            <option value="18">/18</option>
+                            <option value="19">/19</option>
+                            <option value="20">/20</option>
+                            <option value="21">/21</option>
+                            <option value="22">/22</option>
+                            <option value="23">/23</option>
+                            <option value="24" selected>/24</option>
+                            <option value="25">/25</option>
+                            <option value="26">/26</option>
+                            <option value="27">/27</option>
+                            <option value="28">/28</option>
+                            <option value="29">/29</option>
+                            <option value="30">/30</option>
+                            <option value="31">/31</option>
+                            <option value="32">/32</option>
+                        </select>
+                    </div>
+                </div>
+                <p id="ip-error" class="error-message">Please enter a valid IPv4 address</p>
+            </div>
+
+            <div class="button-group">
+                <button type="button" id="calculate-btn" class="btn-primary">Calculate</button>
+                <button type="button" id="clear-btn" class="btn-secondary">Clear</button>
+            </div>
+        </section>
+
+        <section id="results" class="results-section">
+            <div class="results-card">
+                <div class="results-header">
+                    <span class="results-title">Subnet Information</span>
+                    <button type="button" id="copy-all-btn" class="copy-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                        </svg>
+                        Copy All
+                    </button>
+                </div>
+                <div class="results-grid">
+                    <div class="result-item">
+                        <div class="result-label">IP Address</div>
+                        <div class="result-value" id="res-ip">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">CIDR Prefix</div>
+                        <div class="result-value" id="res-cidr">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Subnet Mask</div>
+                        <div class="result-value" id="res-mask">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Wildcard Mask</div>
+                        <div class="result-value" id="res-wildcard">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Network Address</div>
+                        <div class="result-value" id="res-network">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Broadcast Address</div>
+                        <div class="result-value" id="res-broadcast">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">First Usable IP</div>
+                        <div class="result-value" id="res-first">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Last Usable IP</div>
+                        <div class="result-value" id="res-last">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Total Hosts</div>
+                        <div class="result-value" id="res-total">-</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Usable Hosts</div>
+                        <div class="result-value" id="res-usable">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="table-section">
+                <h2 class="table-title">IP Address Range Table</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Subnet</th>
+                                <th>Network Address</th>
+                                <th>Subnet Mask</th>
+                                <th>First Usable</th>
+                                <th>Last Usable</th>
+                                <th>Broadcast</th>
+                                <th>Usable Hosts</th>
+                            </tr>
+                        </thead>
+                        <tbody id="subnet-table-body">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>IPv4 Subnetting Calculator</p>
+        </footer>
+    </div>
+
+    <div id="toast" class="toast">Copied to clipboard!</div>
+
+    <script>
+        const ipInput = document.getElementById('ip-address');
+        const cidrSelect = document.getElementById('cidr-prefix');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const copyAllBtn = document.getElementById('copy-all-btn');
+        const resultsSection = document.getElementById('results');
+        const ipError = document.getElementById('ip-error');
+        const toast = document.getElementById('toast');
+
+        function ipToLong(ip) {
+            const parts = ip.split('.');
+            return ((parseInt(parts[0], 10) << 24) |
+                    (parseInt(parts[1], 10) << 16) |
+                    (parseInt(parts[2], 10) << 8) |
+                    (parseInt(parts[3], 10))) >>> 0;
+        }
+
+        function longToIp(long) {
+            return [
+                (long >>> 24) & 255,
+                (long >>> 16) & 255,
+                (long >>> 8) & 255,
+                long & 255
+            ].join('.');
+        }
+
+        function validateIP(ip) {
+            if (!ip || typeof ip !== 'string') return false;
+
+            const parts = ip.trim().split('.');
+            if (parts.length !== 4) return false;
+
+            for (const part of parts) {
+                if (!/^\d+$/.test(part)) return false;
+                const num = parseInt(part, 10);
+                if (num < 0 || num > 255) return false;
+            }
+
+            return true;
+        }
+
+        function getSubnetMask(cidr) {
+            if (cidr === 0) return 0;
+            return (0xFFFFFFFF << (32 - cidr)) >>> 0;
+        }
+
+        function getWildcardMask(cidr) {
+            return (~getSubnetMask(cidr)) >>> 0;
+        }
+
+        function getNetworkAddress(ipLong, cidr) {
+            const mask = getSubnetMask(cidr);
+            return (ipLong & mask) >>> 0;
+        }
+
+        function getBroadcastAddress(ipLong, cidr) {
+            const wildcard = getWildcardMask(cidr);
+            const network = getNetworkAddress(ipLong, cidr);
+            return (network | wildcard) >>> 0;
+        }
+
+        function getUsableHosts(cidr) {
+            const totalHosts = Math.pow(2, 32 - cidr);
+
+            if (cidr === 32) return 0;
+            if (cidr === 31) return 2;
+            if (cidr === 0) return totalHosts - 1;
+
+            return totalHosts - 2;
+        }
+
+        function calculateSubnet() {
+            const ip = ipInput.value.trim();
+            const cidr = parseInt(cidrSelect.value, 10);
+
+            if (!validateIP(ip)) {
+                showError('Please enter a valid IPv4 address');
+                return;
+            }
+
+            hideError();
+            resultsSection.classList.add('visible');
+
+            const ipLong = ipToLong(ip);
+            const mask = getSubnetMask(cidr);
+            const wildcard = getWildcardMask(cidr);
+            const network = getNetworkAddress(ipLong, cidr);
+            const broadcast = getBroadcastAddress(ipLong, cidr);
+            const totalHosts = Math.pow(2, 32 - cidr);
+            const usableHosts = getUsableHosts(cidr);
+
+            let firstUsable = network;
+            let lastUsable = broadcast;
+
+            if (cidr === 32) {
+                firstUsable = network;
+                lastUsable = network;
+            } else if (cidr === 31) {
+                firstUsable = network;
+                lastUsable = broadcast;
+            } else if (cidr === 0) {
+                firstUsable = 0x01000001;
+                lastUsable = 0xFEFFFFFE;
+            } else {
+                firstUsable = network + 1;
+                lastUsable = broadcast - 1;
+            }
+
+            document.getElementById('res-ip').textContent = ip;
+            document.getElementById('res-cidr').textContent = '/' + cidr;
+            document.getElementById('res-mask').textContent = longToIp(mask);
+            document.getElementById('res-wildcard').textContent = longToIp(wildcard);
+            document.getElementById('res-network').textContent = longToIp(network);
+            document.getElementById('res-broadcast').textContent = longToIp(broadcast);
+            document.getElementById('res-first').textContent = longToIp(firstUsable);
+            document.getElementById('res-last').textContent = longToIp(lastUsable);
+            document.getElementById('res-total').textContent = totalHosts.toLocaleString();
+            document.getElementById('res-usable').textContent = usableHosts.toLocaleString();
+
+            generateSubnetTable(network, cidr);
+        }
+
+        function generateSubnetTable(networkLong, cidr) {
+            const tbody = document.getElementById('subnet-table-body');
+            tbody.innerHTML = '';
+
+            if (cidr >= 24) {
+                const row = document.createElement('tr');
+                const mask = getSubnetMask(cidr);
+                const wildcard = getWildcardMask(cidr);
+                const broadcast = (networkLong | wildcard) >>> 0;
+                const usableHosts = getUsableHosts(cidr);
+
+                let firstUsable = networkLong;
+                let lastUsable = broadcast;
+
+                if (cidr === 32) {
+                    firstUsable = networkLong;
+                    lastUsable = networkLong;
+                } else if (cidr === 31) {
+                    firstUsable = networkLong;
+                    lastUsable = broadcast;
+                } else {
+                    firstUsable = networkLong + 1;
+                    lastUsable = broadcast - 1;
+                }
+
+                row.innerHTML = `
+                    <td>1</td>
+                    <td>${longToIp(networkLong)}</td>
+                    <td>${longToIp(mask)}</td>
+                    <td>${longToIp(firstUsable)}</td>
+                    <td>${longToIp(lastUsable)}</td>
+                    <td>${longToIp(broadcast)}</td>
+                    <td>${usableHosts.toLocaleString()}</td>
+                `;
+                tbody.appendChild(row);
+            } else {
+                const subnetsNeeded = Math.pow(2, 24 - cidr);
+                const maxSubnetsToShow = Math.min(subnetsNeeded, 256);
+
+                for (let i = 0; i < maxSubnetsToShow; i++) {
+                    const subnetNetwork = (networkLong & (getSubnetMask(cidr))) >>> 0;
+                    const currentNetwork = (subnetNetwork + (i * Math.pow(2, 32 - 24))) >>> 0;
+
+                    if (currentNetwork >= (subnetNetwork + (subnetsNeeded * Math.pow(2, 32 - 24)))) {
+                        break;
+                    }
+
+                    const mask = getSubnetMask(24);
+                    const wildcard = getWildcardMask(24);
+                    const broadcast = (currentNetwork | wildcard) >>> 0;
+                    const usableHosts = getUsableHosts(24);
+
+                    const firstUsable = currentNetwork + 1;
+                    const lastUsable = broadcast - 1;
+
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${i + 1}</td>
+                        <td>${longToIp(currentNetwork)}</td>
+                        <td>${longToIp(mask)}</td>
+                        <td>${longToIp(firstUsable)}</td>
+                        <td>${longToIp(lastUsable)}</td>
+                        <td>${longToIp(broadcast)}</td>
+                        <td>${usableHosts.toLocaleString()}</td>
+                    `;
+                    tbody.appendChild(row);
+                }
+
+                if (subnetsNeeded > 256) {
+                    const noteRow = document.createElement('tr');
+                    noteRow.innerHTML = `
+                        <td colspan="7" style="text-align: center; color: #666666; font-style: italic;">
+                            Showing first 256 of ${subnetsNeeded.toLocaleString()} subnets
+                        </td>
+                    `;
+                    tbody.appendChild(noteRow);
+                }
+            }
+        }
+
+        function showError(message) {
+            ipError.textContent = message;
+            ipError.classList.add('visible');
+            ipInput.classList.add('error');
+        }
+
+        function hideError() {
+            ipError.classList.remove('visible');
+            ipInput.classList.remove('error');
+        }
+
+        function clearAll() {
+            ipInput.value = '';
+            cidrSelect.value = '24';
+            hideError();
+            resultsSection.classList.remove('visible');
+            ipInput.focus();
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Copied to clipboard!');
+            }).catch(() => {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast('Copied to clipboard!');
+            });
+        }
+
+        function copyAllResults() {
+            const results = [
+                `IP Address: ${document.getElementById('res-ip').textContent}`,
+                `CIDR Prefix: ${document.getElementById('res-cidr').textContent}`,
+                `Subnet Mask: ${document.getElementById('res-mask').textContent}`,
+                `Wildcard Mask: ${document.getElementById('res-wildcard').textContent}`,
+                `Network Address: ${document.getElementById('res-network').textContent}`,
+                `Broadcast Address: ${document.getElementById('res-broadcast').textContent}`,
+                `First Usable IP: ${document.getElementById('res-first').textContent}`,
+                `Last Usable IP: ${document.getElementById('res-last').textContent}`,
+                `Total Hosts: ${document.getElementById('res-total').textContent}`,
+                `Usable Hosts: ${document.getElementById('res-usable').textContent}`
+            ].join('\n');
+
+            copyToClipboard(results);
+
+            copyAllBtn.classList.add('copied');
+            copyAllBtn.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="20 6 9 17 4 12"></polyline>
+                </svg>
+                Copied!
+            `;
+
+            setTimeout(() => {
+                copyAllBtn.classList.remove('copied');
+                copyAllBtn.innerHTML = `
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    Copy All
+                `;
+            }, 2000);
+        }
+
+        function showToast(message) {
+            toast.textContent = message;
+            toast.classList.add('visible');
+
+            setTimeout(() => {
+                toast.classList.remove('visible');
+            }, 2500);
+        }
+
+        ipInput.addEventListener('input', function() {
+            this.value = this.value.replace(/[^0-9.]/g, '');
+
+            const parts = this.value.split('.');
+            if (parts.length > 4) {
+                this.value = parts.slice(0, 4).join('.');
+            }
+
+            for (let i = 0; i < parts.length; i++) {
+                if (parts[i].length > 3) {
+                    parts[i] = parts[i].slice(0, 3);
+                }
+                if (parseInt(parts[i], 10) > 255) {
+                    parts[i] = '255';
+                }
+            }
+
+            this.value = parts.join('.');
+
+            if (this.value && !validateIP(this.value)) {
+            } else {
+                hideError();
+            }
+        });
+
+        ipInput.addEventListener('blur', function() {
+            if (this.value && !validateIP(this.value)) {
+                showError('Please enter a valid IPv4 address');
+            }
+        });
+
+        ipInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                calculateSubnet();
+            }
+        });
+
+        calculateBtn.addEventListener('click', calculateSubnet);
+        clearBtn.addEventListener('click', clearAll);
+        copyAllBtn.addEventListener('click', copyAllResults);
+
+        document.querySelectorAll('td').forEach(td => {
+            if (td.textContent && td.textContent !== '-' && !td.querySelector('button')) {
+                td.style.cursor = 'pointer';
+                td.addEventListener('click', function() {
+                    if (this.textContent) {
+                        copyToClipboard(this.textContent);
+                    }
+                });
+            }
+        });
+
+        ipInput.focus();
+    </script>
+</body>
+</html>
